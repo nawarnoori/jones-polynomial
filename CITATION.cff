@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it with the data below."
+type: software
+title: "jones-polynomial: fast Jones polynomials of closed braids and link diagrams, over the integers and modulo m"
+authors:
+  - family-names: Noori
+    given-names: Nawar
+version: 0.1.0
+date-released: 2026-12-30
+license: MIT
+repository-code: "https://github.com/nawarnoori/jones-polynomial"
+references:
+  - type: article
+    title: "Knots whose Jones or HOMFLY-PT polynomial is trivial modulo an integer"
+    authors:
+      - family-names: Noori
+        given-names: Nawar
+    year: 2026
+    doi: 10.5281/zenodo.25760550
+    notes: "Preprint. This software grew out of the programs of this paper."

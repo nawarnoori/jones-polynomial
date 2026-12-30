@@ -1,0 +1,29 @@
+[package]
+name = "jones-polynomial"
+version = "0.1.0"
+edition = "2021"
+authors = ["Nawar Noori"]
+license = "MIT"
+description = "Fast Jones polynomials of closed braids and link diagrams, over the integers and modulo m, with programs for table scans and braid searches."
+repository = "https://github.com/nawarnoori/jones-polynomial"
+readme = "README.md"
+keywords = ["knot-theory", "jones-polynomial", "braids", "topology", "mathematics"]
+categories = ["mathematics", "science", "command-line-utilities"]
+# These files are of use in the repository but not in the package for the index.
+exclude = [".github/", ".gitignore", "CITATION.cff", "scripts/", "docs/"]
+
+# No outside packages are used, so the package builds without network access.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+# The tests run whole searches, so they are optimised too. The checks for overflow stay switched on.
+[profile.test]
+opt-level = 3
+
+[[bin]]
+name = "braid-search"
+path = "src/bin/braid_search.rs"

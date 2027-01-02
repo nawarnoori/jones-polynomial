@@ -1,9 +1,10 @@
 //! Jones polynomials of closed braids and of link diagrams, over the integers and modulo m.
 //!
-//! There are two methods. [`Engine`] takes a [`Diagram`], which is read from a planar diagram code or
-//! from a knot signature, or built from a braid word. [`TemperleyLieb`] takes braid words directly and
-//! is quicker on at most 5 strands. Both give a [`Jones`], the polynomial with a few helpers. The
-//! module [`search`] goes through all braid words of a given length.
+//! There are two methods. [`Engine`] takes a [`Diagram`], which is read from a planar diagram code,
+//! from a knot signature or from a Dowker-Thistlethwaite code, or built from a braid word.
+//! [`TemperleyLieb`] takes braid words directly and is quicker on at most 5 strands. Both give
+//! a [`Jones`], the polynomial with a few helpers. The module [`search`] goes
+//! through all braid words of a given length.
 //!
 //! # Example
 //!
@@ -48,6 +49,7 @@
 mod braid;
 mod contract;
 mod diagram;
+mod dowker;
 mod error;
 mod laurent;
 #[doc(hidden)]

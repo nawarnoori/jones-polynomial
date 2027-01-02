@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- Dowker–Thistlethwaite codes of knots can be read, as numbers or as letters, with the functions `Diagram::from_dt` and `Diagram::from_dt_text`, with `jones --dt` and `jones --lines dt`, and with `scan --format dt`. In the last case a line can be a code alone, without a name.
+- `scripts/compare_dt_codes.py` compares the results for such codes with Regina or SageMath.
+
 ## 0.1.0, 30 December 2026
 
 First version in its own repository. An earlier state of the library is part of the repository of the papers it grew from, https://github.com/nawarnoori/ai-assisted-research, in the folder `knot-and-graph-polynomials/tools/jones-mod-p`, where it has the name `jones-mod-p`. These are the differences from that state.

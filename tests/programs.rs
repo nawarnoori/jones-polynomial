@@ -11,6 +11,9 @@ const SEARCH: &str = env!("CARGO_BIN_EXE_braid-search");
 /// The knot 17nh_1956596 of B. A. Burton's census.
 const KNOT_17: &str = "rabcdefgahijklhmndckjnopeblimqgfpoqNOwUYc-l14-p";
 
+/// The Dowker-Thistlethwaite code of the same knot.
+const CODE_17: &str = "nJFAgoBMPCdQHkIeL";
+
 fn run(program: &str, arguments: &[&str], input: &str) -> Output {
     let mut child = Command::new(program)
         .args(arguments)
@@ -80,6 +83,7 @@ fn jones_prints_single_links() {
     assert_eq!(show(&["--braid", "1 1 1"]), "t + t^3 - t^4\n");
     assert_eq!(show(&["--braid", "1 1 1", "--diagram"]), "t + t^3 - t^4\n");
     assert_eq!(show(&["--braid", "1 1 1", "--mod", "2"]), "t + t^3 + t^4\n");
+    assert_eq!(show(&["--dt", "4 6 2"]), "-t^-4 + t^-3 + t^-1\n");
     assert_eq!(
         show(&["--braid", "", "--strands", "2"]),
         "-t^(-1/2) - t^(1/2)\n"
@@ -101,6 +105,10 @@ fn jones_reads_lists() {
         output(JONES, &["--lines", "braid"], braids),
         "trefoil,1|1 0 1 -1\nhopf,1/2|-1 0 -1\n"
     );
+    assert_eq!(
+        output(JONES, &["--lines", "dt"], "trefoil,bca\n"),
+        "trefoil,-4|-1 1 0 1\n"
+    );
     // A bad line gives a message, and the good lines are still computed.
     let result = run(JONES, &["--lines", "braid"], "bad 2 1 5\ngood 2 1\n");
     assert_eq!(result.status.code(), Some(1));
@@ -118,6 +126,8 @@ fn wrong_arguments_give_messages() {
         &["--braid", "5", "--strands", "3"],
         &["--braid", "1", "--pd", "1 1 2 2"],
         &["--pd", "X[1,2,1,2]"],
+        &["--dt", "4 6 2 10 12 8"],
+        &["--dt", "4 6 2", "--sig", "a"],
         &["--pd", "1 1 2 2", "--strands", "3"],
         &["--lines", "braid", "--more"],
         &["--lines", "words"],
@@ -170,6 +180,20 @@ fn scan_finds_the_properties() {
     let codes = "hopf,X[2,4,3,1] X[4,2,1,3]\n";
     let arguments = ["--format", "pd", "--property", "all"];
     assert_eq!(output(SCAN, &arguments, codes), "hopf,1/2|-1 0 -1\n");
+    // Dowker-Thistlethwaite codes come alone or after a name. The second line has Windows line ends.
+    let codes = "# remark\ncacbca\r\nfigure eight,bcda,more\nbcb\n4,2,6\n";
+    let arguments = ["--format", "dt", "--property", "all"];
+    assert_eq!(
+        output(SCAN, &arguments, codes),
+        "cacbca,-4|-1 1 0 1\nfigure eight,-2|1 -1 1 -1 1\n"
+    );
+    let arguments = ["--format", "dt", "--property", "special"];
+    let found = output(SCAN, &arguments, &format!("{CODE_17}\ncacbca\n"));
+    let record = format!("{CODE_17},{CODE_17},one,5,0,");
+    assert!(
+        found.starts_with(&record) && found.lines().count() == 1,
+        "{found}"
+    );
 }
 
 /// A run that was cut off anywhere goes on and ends with the same results.

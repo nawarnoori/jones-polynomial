@@ -1,6 +1,6 @@
 # jones-polynomial
 
-This is a library in the programming language Rust, with three programs, that computes the Jones polynomial of knots and links quickly, with integer coefficients or with coefficients modulo a number m. A link is given as a braid word, as a planar diagram code or as a knot signature. The library computes this one invariant and nothing else: it does not recognise knots, does not simplify diagrams, and cannot tell whether two links are the same.
+This is a library in the programming language Rust, with three programs, that computes the Jones polynomial of knots and links quickly, with integer coefficients or with coefficients modulo a number m. A link is given as a braid word, as a planar diagram code or as a knot signature, and a knot also as a Dowker–Thistlethwaite code. The library computes this one invariant and nothing else: it does not recognise knots, does not simplify diagrams, and cannot tell whether two links are the same.
 
 - `jones` prints the polynomial of one link, or of every link in a list.
 - `scan` goes through a table of knots and prints those whose polynomial has a requested property.
@@ -43,6 +43,15 @@ A planar diagram code of the figure eight knot, with more information:
     V is not 1 modulo any m of 2 or more
     d: 0
 
+The Dowker–Thistlethwaite code of the trefoil, as numbers. The letters `bca` and `cacbca` mean the same. The code does not say which of the two mirror images is meant, and the program takes the one whose first crossing is negative:
+
+    $ target/release/jones --dt "4 6 2"
+    -t^-4 + t^-3 + t^-1
+
+All knots of a compressed list of such codes, one on every line, whose polynomial is 1 modulo 5:
+
+    $ zcat CODES.gz | target/release/scan --format dt --property one:5 --threads 8
+
 A search through the braid words with 3 strands and 4 letters whose closure is a knot, up to symmetry and mirror image. It finds the figure eight knot, the trefoil and the unknot. Every line has the number of words, the polynomial (lowest power of t, a bar, the coefficients) and one of the words. The last line goes to the error output:
 
     $ target/release/braid-search --strands 3 --length 4 --property all --parts 1
@@ -61,6 +70,7 @@ Every program explains its options with `--help`. With `--out FILE`, a run of `s
 - **Mirror images.** The mirror image has t replaced by 1/t. The right-handed trefoil has V = t + t^3 - t^4. Tables differ in which mirror image they draw: the code of the trefoil in the Knot Atlas, `X[1,4,2,5] X[3,6,4,1] X[5,2,6,3]`, is the left-handed one, with V = -t^-4 + t^-3 + t^-1. Compare your result with a table for both mirror images. SageMath 10.10 and Regina 7.4 use the same conventions as this library; Regina writes the polynomial in the square root of t.
 - **Planar diagram codes** list the four arcs of every crossing anticlockwise, starting with the arc that arrives on the lower strand. White space, commas, semicolons, brackets and the letters P, D and X are allowed between the numbers. A code whose arcs are listed clockwise gives the mirror image, and the program cannot notice this.
 - **Knot signatures** are the short codes that Regina and B. A. Burton's census of knots use. Only signatures of knots are read, with at most 63 crossings.
+- **Dowker–Thistlethwaite codes** list the even numbers that belong to the odd numbers 1, 3, 5, ... when the passes through the crossings are counted along the knot. An even number has a minus sign when that pass is on the upper strand. In letters, a, b, c, ... stand for 2, 4, 6, ... and capital letters for negative numbers. Three letters may come first: the number of crossings, `a` for one component, and the number of crossings again. This is the form of SnapPy and of the tables of M. Thistlethwaite. Only codes of knots are read. A code never says which of a knot and its mirror image is meant; like Regina 7.4, this library returns the diagram whose first crossing is negative. A code whose diagram is a connected sum does not determine a knot even up to its mirror image, and is refused, as is a code without a diagram in the plane.
 - **Lists** have polynomials in the form `LOWEST POWER|COEFFICIENTS`, so `1|1 0 1 -1` is t + t^3 - t^4 and `1/2|-1 0 -1` is -t^(1/2) - t^(5/2).
 
 ## Limits
@@ -71,6 +81,7 @@ The library returns an error, and the programs print a message, when one of thes
 |---|---|
 | Crossings, with integer coefficients | 131 for a knot, and a little fewer for a link with many components (127 for 5 components) |
 | Crossings, modulo m | 2000 |
+| Crossings of a Dowker–Thistlethwaite code in letters | 26 |
 | The modulus m | from 2 to 2^31 |
 | Width of a diagram | 25 ends of strands that wait at the same time while the crossings are handled one after another |
 | Strands of a braid | 12 with the method for braids, 2000 with the method for diagrams (the width then sets the limit) |
@@ -100,6 +111,13 @@ Once, outside the test suite, because the tables belong to other people or the l
 - All 249 knots with at most 10 crossings of Rolfsen's table against SageMath 10.10, from the planar diagram code and from the braid word.
 - 603 braids with 3 to 8 strands and up to 126 letters against SageMath 10.10, with both methods of this library. In 40 of them the coefficients need more than 64 bits.
 - All 1,701,935 knots with at most 16 crossings of Burton's census against an earlier program of the same project. That program uses the same mathematical method, so this is a weaker check.
+
+The reading of Dowker–Thistlethwaite codes was tested on 2 January 2027. In all comparisons every result agreed, up to mirror images.
+
+- In the test suite: the codes of six small knots; random braids, whose diagrams are written as codes from every starting point and in both directions; all codes without minus signs and with up to 6 crossings, where the possible diagrams are found by trying every way in which the strands can cross; and 80,000 random or damaged codes.
+- Against Regina 7.4, which read the same codes by itself: 1,315 knots that are not hyperbolic with 3 to 20 crossings, all 921 of these with 20 crossings, and 100,000 alternating and 100,000 non-alternating knots with 20 crossings, chosen at random from the tables of M. Thistlethwaite. Here the polynomials were equal without exchanging mirror images.
+- Against SageMath 10.10, which did the same: the same 1,315 and 921 knots, and 320 alternating and 320 non-alternating ones of the random choice. Of each pair of polynomials one was equal to the other or to its mirror image.
+- All 352,152,250 knots with at most 19 crossings in the files of Burton's census, which give a knot signature and a Dowker–Thistlethwaite code for every knot: `scan --property special` gave the same records from both. For the 9,755,327 knots with at most 17 crossings all polynomials were compared. This checks the reading of the codes; the polynomials come from the same method.
 
 Not tested: other systems than Linux on a 64-bit Intel processor; versions of Rust other than 1.101; network file systems for `--out`; and links with more than 126 crossings, for which only the two methods of this library were compared with each other, on a few examples.
 

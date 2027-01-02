@@ -13,8 +13,12 @@ Print the Jones polynomial of a link.
   jones --braid \"1 -2 1 -2\" [--strands N]    the closure of a braid word
   jones --pd \"X[1,4,2,5] X[3,6,4,1] ...\"     a planar diagram code
   jones --sig SIGNATURE                       a knot signature, as used by Regina
-  jones --lines braid|pd|sig                  many links from standard input, one per line:
-                                              `NAME N LETTERS...`, `NAME,CODE` or `NAME,SIGNATURE,...`
+  jones --dt \"4 6 2\"                          the Dowker-Thistlethwaite code of a knot, as numbers or
+                                              as letters (bca or cacbca); of the knot and its mirror
+                                              image, the one whose first crossing is negative is taken
+  jones --lines braid|pd|sig|dt               many links from standard input, one per line:
+                                              `NAME N LETTERS...`, `NAME,CODE`, `NAME,SIGNATURE,...`
+                                              or `NAME,CODE`
 Options:
   --mod M       compute modulo M (from 2 to 2147483648) instead of over the integers
   --more        also print the number of components, the largest m with V = 1 modulo m, the numbers
@@ -80,6 +84,7 @@ impl Calculator {
         let (name, code) = line.split_once(',').ok_or("the line has no comma")?;
         let diagram = match kind {
             "pd" => Diagram::from_pd_text(code),
+            "dt" => Diagram::from_dt_text(code),
             _ => Diagram::from_signature(code.split(',').next().unwrap_or("").trim()),
         };
         let jones = diagram.and_then(|d| self.diagram(&d)).map_err(text)?.0;
@@ -143,6 +148,7 @@ fn main() {
     let braid = options.value("--braid");
     let pd = options.value("--pd");
     let sig = options.value("--sig");
+    let dt = options.value("--dt");
     let lines = options.value("--lines");
     // These options are taken only where they have an effect. Anywhere else `finish` refuses them.
     let kind = lines.as_deref();
@@ -152,8 +158,13 @@ fn main() {
     };
     let use_diagram = (braid.is_some() || kind == Some("braid")) && options.flag("--diagram");
     let more = kind.is_none() && options.flag("--more");
-    if [&braid, &pd, &sig, &lines].into_iter().flatten().count() != 1 {
-        options.fail("give exactly one of --braid, --pd, --sig and --lines");
+    if [&braid, &pd, &sig, &dt, &lines]
+        .into_iter()
+        .flatten()
+        .count()
+        != 1
+    {
+        options.fail("give exactly one of --braid, --pd, --sig, --dt and --lines");
     }
     options.finish();
     let mut calculator = Calculator {
@@ -164,8 +175,8 @@ fn main() {
     };
 
     if let Some(kind) = kind {
-        if !["braid", "pd", "sig"].contains(&kind) {
-            options.fail("--lines needs one of the words braid, pd and sig");
+        if !["braid", "pd", "sig", "dt"].contains(&kind) {
+            options.fail("--lines needs one of the words braid, pd, sig and dt");
         }
         match calculator.lines(kind) {
             Ok(all_good) => std::process::exit(!all_good as i32),
@@ -177,6 +188,8 @@ fn main() {
         parse_braid_word(text).and_then(|word| calculator.braid(strands, &word))
     } else if let Some(text) = &pd {
         Diagram::from_pd_text(text).and_then(|d| calculator.diagram(&d))
+    } else if let Some(text) = &dt {
+        Diagram::from_dt_text(text).and_then(|d| calculator.diagram(&d))
     } else {
         let signature = sig.as_deref().unwrap_or("").trim();
         Diagram::from_signature(signature).and_then(|d| calculator.diagram(&d))

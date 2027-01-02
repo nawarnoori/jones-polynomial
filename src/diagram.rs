@@ -7,7 +7,8 @@ pub const MAX_CROSSINGS: usize = 2000;
 /// The diagram of an oriented link in the plane.
 ///
 /// A diagram is made with [`Diagram::from_pd`], [`Diagram::from_pd_text`],
-/// [`Diagram::from_signature`] or [`Diagram::from_braid`]. Each of them checks its input, so a value
+/// [`Diagram::from_signature`], [`Diagram::from_dt`], [`Diagram::from_dt_text`] or
+/// [`Diagram::from_braid`]. Each of them checks its input, so a value
 /// of this type always describes a link.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Diagram {
@@ -111,24 +112,40 @@ impl Diagram {
             }
             *slot = step as u16;
         }
+        for &[lower, upper] in &step_of[..n] {
+            if upper == UNSEEN
+                || lower == UNSEEN
+                || bit(1, upper as usize) != bit(1, lower as usize)
+            {
+                return Err(bad());
+            }
+        }
+        Diagram::from_walk(n, |c| {
+            let [lower, upper] = step_of[c];
+            (lower, upper, bit(1, upper as usize))
+        })
+    }
+
+    /// Build the diagram of a knot with n crossings from a walk along it in 2n steps, each of which
+    /// passes a crossing. For every crossing, `passes` gives the step on the lower strand, the step on
+    /// the upper strand, and whether the crossing is right-handed. The caller makes sure that every
+    /// step from 0 to 2n - 1 is given once. Returns an error when the diagram does not fit in the plane.
+    pub(crate) fn from_walk(
+        n: usize,
+        passes: impl Fn(usize) -> (u16, u16, bool),
+    ) -> Result<Diagram, Error> {
         // Arc k runs from step k to step k + 1, so the walk arrives at step k on arc k - 1.
         let arriving = |step: u16| {
             if step == 0 {
-                steps as u16 - 1
+                2 * n as u16 - 1
             } else {
                 step - 1
             }
         };
         let mut crossings = Vec::with_capacity(n);
         let mut signs = Vec::with_capacity(n);
-        for &[lower, upper] in &step_of[..n] {
-            if upper == UNSEEN || lower == UNSEEN {
-                return Err(bad());
-            }
-            let right_handed = bit(1, upper as usize);
-            if right_handed != bit(1, lower as usize) {
-                return Err(bad());
-            }
+        for c in 0..n {
+            let (lower, upper, right_handed) = passes(c);
             let (second, fourth) = if right_handed {
                 (upper, arriving(upper))
             } else {

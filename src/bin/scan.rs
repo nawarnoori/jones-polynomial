@@ -13,8 +13,10 @@ const USAGE: &str = "\
 Read a table of knots or links from standard input and print those with a requested property.
 
   bzcat TABLE.csv.bz2 | scan --property PROPERTY [options]
+  zcat CODES.gz | scan --format dt --property PROPERTY [options]
 
-Every input line is `NAME,CODE,...`. Properties:
+Every input line is `NAME,CODE,...`. With --format dt it can also be a code alone, which then serves
+as the name too. Properties:
   one:M         V = 1 modulo M
   one:any       V = 1 modulo some m of 2 or more, but V is not 1
   unit:M        V = t^k or -t^k modulo M
@@ -22,7 +24,8 @@ Every input line is `NAME,CODE,...`. Properties:
                 divisible by some m of 2 or more
   all           every knot, with its polynomial
 Options:
-  --format sig|pd   the code is a knot signature (this is the default) or a planar diagram code
+  --format FORMAT   sig: the code is a knot signature (this is the default); pd: a planar diagram code;
+                    dt: the Dowker-Thistlethwaite code of a knot in letters, for example cacbca or bca
   --threads N       the number of worker threads (default 1)
   --out FILE        write to FILE instead of standard output. If the run is stopped, start it again
                     with the same input and arguments, and it goes on where it was
@@ -55,6 +58,14 @@ fn parse_property(text: &str) -> Option<Property> {
         None if text == "all" => Property::All,
         _ => return None,
     })
+}
+
+/// The ways in which the knots can be written.
+#[derive(Clone, Copy, PartialEq)]
+enum Format {
+    Signature,
+    PlanarDiagram,
+    DowkerThistlethwaite,
 }
 
 /// The output lines for one knot.
@@ -96,20 +107,29 @@ fn records(property: Property, name: &str, code: &str, jones: &Jones) -> Result<
 fn handle(
     engine: &mut Engine,
     property: Property,
-    pd: bool,
+    format: Format,
     line: &[u8],
 ) -> Result<String, String> {
     let line = std::str::from_utf8(line).map_err(|e| e.to_string())?;
-    let (name, rest) = line.split_once(',').ok_or("the line has no comma")?;
-    let code = if pd {
+    let (name, rest) = match line.split_once(',') {
+        Some(parts) => parts,
+        // A Dowker-Thistlethwaite code without a name is its own name.
+        None if format == Format::DowkerThistlethwaite => (line.trim(), line),
+        None => return Err("the line has no comma".into()),
+    };
+    let code = if format == Format::PlanarDiagram {
         rest.trim()
     } else {
         rest.split(',').next().unwrap_or("").trim()
     };
-    let diagram = if pd {
-        Diagram::from_pd_text(code)
-    } else {
-        Diagram::from_signature(code)
+    let diagram = match format {
+        Format::Signature => Diagram::from_signature(code),
+        Format::PlanarDiagram => Diagram::from_pd_text(code),
+        // A code of numbers can have commas inside, and then only a part of it would be read.
+        Format::DowkerThistlethwaite if !code.starts_with(|c: char| c.is_ascii_alphabetic()) => {
+            return Err("the code has to be written in letters".into())
+        }
+        Format::DowkerThistlethwaite => Diagram::from_dt_text(code),
     };
     diagram
         .and_then(|d| engine.jones(&d))
@@ -132,10 +152,13 @@ fn main() {
     let Some(property) = parse_property(&property_text) else {
         options.fail(&format!("the property `{property_text}` is not known"))
     };
-    let format = options.value("--format").unwrap_or("sig".into());
-    if format != "sig" && format != "pd" {
-        options.fail("--format must be sig or pd");
-    }
+    let format_text = options.value("--format").unwrap_or("sig".into());
+    let format = match format_text.as_str() {
+        "sig" => Format::Signature,
+        "pd" => Format::PlanarDiagram,
+        "dt" => Format::DowkerThistlethwaite,
+        _ => options.fail("--format must be sig, pd or dt"),
+    };
     let threads = options.number("--threads", 1, 1024).unwrap_or(1);
     let block_lines = options.number("--block", 1, 100_000_000).unwrap_or(20_000);
     let out = options.value("--out");
@@ -144,7 +167,7 @@ fn main() {
         None => Output::standard(),
         Some(path) => Output::file(
             &path,
-            &format!("scan {property_text} {format} blocks of {block_lines} lines"),
+            &format!("scan {property_text} {format_text} blocks of {block_lines} lines"),
         )
         .unwrap_or_else(|message| stop(&message)),
     };
@@ -195,7 +218,7 @@ fn main() {
                 continue;
             }
             here.lines += 1;
-            match handle(engine, property, format == "pd", line) {
+            match handle(engine, property, format, line) {
                 Ok(text) => out.extend_from_slice(text.as_bytes()),
                 Err(message) => {
                     here.unreadable += 1;

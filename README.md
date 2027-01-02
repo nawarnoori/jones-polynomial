@@ -10,6 +10,12 @@ This is a library in the programming language Rust, with three programs, that co
 
 You need Rust with its build tool cargo, from https://rustup.rs. The library was tested with version 1.101 only. Versions before 1.89 lack functions that it uses. It needs no other packages.
 
+The three programs can be installed from the Rust package index with one command:
+
+    cargo install jones-polynomial
+
+To build from the source and run the tests:
+
     git clone https://github.com/nawarnoori/jones-polynomial
     cd jones-polynomial
     cargo build --release      # the programs are then in target/release
@@ -17,7 +23,7 @@ You need Rust with its build tool cargo, from https://rustup.rs. The library was
 
 To use the library in your own Rust project, add this line under `[dependencies]` in its `Cargo.toml`:
 
-    jones-polynomial = { git = "https://github.com/nawarnoori/jones-polynomial" }
+    jones-polynomial = "0.1"
 
 `cargo doc --no-deps --open` shows the documentation of the library, with an example.
 

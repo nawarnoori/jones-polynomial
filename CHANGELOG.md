@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- The README of version 0.2.0 said that Regina checked "all 275,869 knots" that the run over the knots with 20 crossings reported. These are 275,869 records of 275,836 knots. The sentence is corrected; the code is unchanged.
+
 ## 0.2.0, 2 January 2027
 
 - Dowker–Thistlethwaite codes of knots can be read, as numbers or as letters, with the functions `Diagram::from_dt` and `Diagram::from_dt_text`, with `jones --dt` and `jones --lines dt`, and with `scan --format dt`. In the last case a line can be a code alone, without a name.

@@ -23,7 +23,7 @@ To build from the source and run the tests:
 
 To use the library in your own Rust project, add this line under `[dependencies]` in its `Cargo.toml`:
 
-    jones-polynomial = "0.1"
+    jones-polynomial = "0.2"
 
 `cargo doc --no-deps --open` shows the documentation of the library, with an example.
 
@@ -118,6 +118,7 @@ The reading of Dowker–Thistlethwaite codes was tested on 2 January 2027. In al
 - Against Regina 7.4, which read the same codes by itself: 1,315 knots that are not hyperbolic with 3 to 20 crossings, all 921 of these with 20 crossings, and 100,000 alternating and 100,000 non-alternating knots with 20 crossings, chosen at random from the tables of M. Thistlethwaite. Here the polynomials were equal without exchanging mirror images.
 - Against SageMath 10.10, which did the same: the same 1,315 and 921 knots, and 320 alternating and 320 non-alternating ones of the random choice. Of each pair of polynomials one was equal to the other or to its mirror image.
 - All 352,152,250 knots with at most 19 crossings in the files of Burton's census, which give a knot signature and a Dowker–Thistlethwaite code for every knot: `scan --property special` gave the same records from both. For the 9,755,327 knots with at most 17 crossings all polynomials were compared. This checks the reading of the codes; the polynomials come from the same method.
+- After these tests the reader went through all 1,847,319,428 prime knots with 20 crossings of M. Thistlethwaite's tables and refused no code. Regina then computed the polynomials of all 275,869 knots that this run reported, and every one was equal to ours.
 
 Not tested: other systems than Linux on a 64-bit Intel processor; versions of Rust other than 1.101; network file systems for `--out`; and links with more than 126 crossings, for which only the two methods of this library were compared with each other, on a few examples.
 
@@ -146,6 +147,6 @@ These programs do much more than this library, so the comparison is only about t
 
 The programs were written by AI models (Claude, by Anthropic), directed by Nawar Noori, and tested as described above. No person has checked the code line by line. Reports of errors are welcome on the issue page, https://github.com/nawarnoori/jones-polynomial/issues.
 
-The library grew out of the work on seven papers, whose repository is https://github.com/nawarnoori/ai-assisted-research. `CITATION.cff` says how to cite the library. Version 0.1.0 is archived on Zenodo with the DOI [10.5281/zenodo.25894446](https://doi.org/10.5281/zenodo.25894446); the DOI [10.5281/zenodo.25894445](https://doi.org/10.5281/zenodo.25894445) always leads to the newest archived version. The licence is MIT, see `LICENSE`.
+The library grew out of the work on seven papers, whose repository is https://github.com/nawarnoori/ai-assisted-research. `CITATION.cff` says how to cite the library. Every version is archived on Zenodo. The DOI [10.5281/zenodo.25894445](https://doi.org/10.5281/zenodo.25894445) always leads to the newest archived version, and that page lists the DOI of each single version. The licence is MIT, see `LICENSE`.
 
 The knot name 17nh_1956596 and its signature in the tests come from B. A. Burton's census of knots (*The next 350 million knots*, 2020).

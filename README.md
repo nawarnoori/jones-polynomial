@@ -122,6 +122,6 @@ These programs do much more than this library, so the comparison is only about t
 
 The programs were written by AI models (Claude, by Anthropic), directed by Nawar Noori, and tested as described above. No person has checked the code line by line. Reports of errors are welcome on the issue page, https://github.com/nawarnoori/jones-polynomial/issues.
 
-The library grew out of the work on seven papers, whose repository is https://github.com/nawarnoori/ai-assisted-research. `CITATION.cff` says how to cite the library. The licence is MIT, see `LICENSE`.
+The library grew out of the work on seven papers, whose repository is https://github.com/nawarnoori/ai-assisted-research. `CITATION.cff` says how to cite the library. Version 0.1.0 is archived on Zenodo with the DOI [10.5281/zenodo.25894446](https://doi.org/10.5281/zenodo.25894446); the DOI [10.5281/zenodo.25894445](https://doi.org/10.5281/zenodo.25894445) always leads to the newest archived version. The licence is MIT, see `LICENSE`.
 
 The knot name 17nh_1956596 and its signature in the tests come from B. A. Burton's census of knots (*The next 350 million knots*, 2020).

@@ -9,6 +9,7 @@ version: 0.1.0
 date-released: 2026-12-30
 license: MIT
 repository-code: "https://github.com/nawarnoori/jones-polynomial"
+doi: 10.5281/zenodo.25894446
 references:
   - type: article
     title: "Knots whose Jones or HOMFLY-PT polynomial is trivial modulo an integer"
